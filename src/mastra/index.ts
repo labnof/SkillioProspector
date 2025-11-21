@@ -229,9 +229,9 @@ export const mastra = new Mastra({
 // ======================================================================
 // Time-based Cron Trigger
 // ======================================================================
-// Register the daily lead discovery workflow to run at 11:05 PM daily
-// Cron expression: "5 23 * * *" means every day at 11:05 PM (23:05)
-registerCronWorkflow("5 23 * * *", leadDiscoveryWorkflow);
+// Register the daily lead discovery workflow to run at 12:20 AM daily
+// Cron expression: "20 0 * * *" means every day at 12:20 AM (00:20)
+registerCronWorkflow("20 0 * * *", leadDiscoveryWorkflow);
 
 /*  Sanity check 1: Throw an error if there are more than 1 workflows.  */
 // !!!!!! Do not remove this check. !!!!!!
