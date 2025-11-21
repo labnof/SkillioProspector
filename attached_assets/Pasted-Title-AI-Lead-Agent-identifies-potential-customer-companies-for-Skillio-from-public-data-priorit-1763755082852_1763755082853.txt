@@ -1,0 +1,82 @@
+Title
+ AI Lead Agent: identifies potential customer companies for Skillio from public data, prioritises the leads, and delivers background information, quality scoring, and justifications to the sales team.
+
+
+What is the business or technical problem to solve? Context, why it matters, and pain points:
+
+
+Salespeople spend too much time identifying potential customers at the right moment. An AI solution is needed that scans public data daily, surfaces the most probable leads, and explains why these are interesting for Skillio — so that sales can focus on outreach and meetings.
+Target group: Finnish companies, regardless of industry, that have data/AI investments.
+Update frequency: at least once per day.
+Sources (only legally allowed, public information): job postings, companies’ careers pages, news/press releases, public LinkedIn-type posts, public company information from PRH/Asiakastieto-type sources. Teams must ensure the legality of the sources they use.
+Duplicate prevention: the same company should not appear on consecutive days without a new significant signal.
+Output: a daily lead report to Slack and/or email:
+Company name (+ links to the sources)
+
+
+Contact person/role (if findable from a public source)
+
+
+Lead score and ranking (order of priority)
+
+
+Justifications (3 bullets), e.g. “New AI hire”, “Data Platform investment”, “Multiple JDs: DE/ML/Ops”
+
+
+Architecture preference: deployment to production in a Google Cloud Platform environment is desirable (GCS/Cloud Run/Cloud Scheduler/BigQuery etc.).
+Principles: favour open source, minimal costs, manageability, and scalability (e.g. n8n workflows as a continuation path).
+Quality over quantity: focus on the quality of the lead, not the length of the list.
+Background about Skillio (shortened): Skillio builds data and AI capacity for companies by bringing in talent and training existing employees. Potential customers are organisations that invest in data/AI development (recruitments, units, investments). We do not provide senior top experts, but technically trained, business-oriented professionals who become productive quickly.
+Focus of the challenge:
+ Implement an AI solution that finds and identifies potential customer companies for Skillio from public data, scores the leads, and clearly justifies the choices for the salesperson. An explanation is mandatory: why this company, and why now?
+
+
+Dataset or API Provided
+
+
+Teams acquire the public data themselves. Examples:
+Job postings (Data/AI roles, team growth, JD requirements)
+
+
+News / PR (investments, AI strategies, partnerships)
+
+
+Careers pages (number of open roles, roles, technologies)
+
+
+Public financial information (growth, funding, hiring volume)
+
+
+Public social media/blog posts (themes, technologies, team)
+
+
+Note: Use only sources and methods that are legal and comply with terms and conditions. Do not process personal data in a way that violates GDPR.
+Evaluation Criteria – How should solutions be judged? What’s most important (e.g., accuracy, scalability, usability, business impact)?
+
+
+Usability / explainability: is it clear and well-justified?
+
+
+Cost / maintainability: estimate €/request or maintenance cost.
+
+
+Business impact: how well does the solution address the problem?
+
+
+Developability: how well it can be further developed, new features built on top, and integrated into different systems.
+
+
+Mandatory attachment: a 1-page pilot plan for the next phase.
+Submission Format – What deliverables do you expect? (e.g., demo video, pitch slides, code repo, documentation)
+
+
+PDF report: findings, results, further development ideas
+
+
+Short technical description (1–2 pages): architecture, models/algorithms, data flows, performance, cost
+
+
+Code repo (private): comprehensive README and quickstart
+
+
+Point of Contact (if remote) – Name, email, and preferred contact method for questions during hackathon
