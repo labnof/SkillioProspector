@@ -79,5 +79,5 @@ outputType = "automations"
 [userenv]
 
 [userenv.shared]
-LEAD_REPORT_RECIPIENTS = "sales@skillio.fi"
+LEAD_REPORT_RECIPIENTS = "biodun.oguntamu@gmail.com"
 REPLIT_CONNECTORS_HOSTNAME = "connectors.replit.com"

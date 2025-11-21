@@ -229,10 +229,9 @@ export const mastra = new Mastra({
 // ======================================================================
 // Time-based Cron Trigger
 // ======================================================================
-// Register the daily lead discovery workflow to run at 5:00 AM daily (Finland time UTC+2/+3)
-// Cron expression: "0 5 * * *" means every day at 5:00 AM
-// Note: Inngest uses UTC, so adjust for Finnish timezone if needed
-registerCronWorkflow("0 5 * * *", leadDiscoveryWorkflow);
+// Register the daily lead discovery workflow to run at 11:05 PM daily
+// Cron expression: "5 23 * * *" means every day at 11:05 PM (23:05)
+registerCronWorkflow("5 23 * * *", leadDiscoveryWorkflow);
 
 /*  Sanity check 1: Throw an error if there are more than 1 workflows.  */
 // !!!!!! Do not remove this check. !!!!!!
