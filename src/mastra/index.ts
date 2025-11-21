@@ -8,9 +8,9 @@ import { NonRetriableError } from "inngest";
 import { z } from "zod";
 
 import { sharedPostgresStorage } from "./storage";
-import { inngest, inngestServe } from "./inngest";
-import { exampleWorkflow } from "./workflows/exampleWorkflow"; // Replace with your own workflow
-import { exampleAgent } from "./agents/exampleAgent"; // Replace with your own agent
+import { inngest, inngestServe, registerCronWorkflow } from "./inngest";
+import { leadDiscoveryWorkflow } from "./workflows/leadDiscoveryWorkflow";
+import { leadAgent } from "./agents/leadAgent";
 
 class ProductionPinoLogger extends MastraLogger {
   protected logger: pino.Logger;
@@ -56,9 +56,13 @@ class ProductionPinoLogger extends MastraLogger {
 export const mastra = new Mastra({
   storage: sharedPostgresStorage,
   // Register your workflows here
-  workflows: {},
+  workflows: {
+    leadDiscoveryWorkflow,
+  },
   // Register your agents here
-  agents: {},
+  agents: {
+    leadAgent,
+  },
   mcpServers: {
     allTools: new MCPServer({
       name: "allTools",
@@ -221,6 +225,14 @@ export const mastra = new Mastra({
           level: "info",
         }),
 });
+
+// ======================================================================
+// Time-based Cron Trigger
+// ======================================================================
+// Register the daily lead discovery workflow to run at 5:00 AM daily (Finland time UTC+2/+3)
+// Cron expression: "0 5 * * *" means every day at 5:00 AM
+// Note: Inngest uses UTC, so adjust for Finnish timezone if needed
+registerCronWorkflow("0 5 * * *", leadDiscoveryWorkflow);
 
 /*  Sanity check 1: Throw an error if there are more than 1 workflows.  */
 // !!!!!! Do not remove this check. !!!!!!
