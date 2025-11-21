@@ -6,7 +6,7 @@ integrations = ["replitmail:1.0.0", "agentstack-trigger-time_based:1.0.0"]
 
 [nix]
 channel = "stable-24_11"
-packages = ["jq"]
+packages = ["jq", "chromium", "glib", "nss", "nspr", "atk", "at-spi2-atk", "cups", "dbus", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXext", "xorg.libXfixes", "xorg.libXrandr", "mesa", "pango", "cairo", "alsa-lib", "pandoc", "texliveSmall"]
 
 [env]
 MASTRA_HIDE_CLOUD_CTA = "true"
