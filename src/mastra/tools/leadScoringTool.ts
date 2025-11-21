@@ -21,8 +21,20 @@ export const leadScoringTool = createTool({
         title: z.string(),
         url: z.string(),
         description: z.string().optional(),
+        postedDate: z.string().optional(),
       })),
+      newsArticles: z.array(z.object({
+        title: z.string(),
+        url: z.string(),
+        summary: z.string().optional(),
+        publishedDate: z.string().optional(),
+      })).optional(),
       careerPageUrl: z.string().optional(),
+      linkedInPosts: z.array(z.object({
+        text: z.string(),
+        url: z.string(),
+      })).optional(),
+      sourceUrls: z.array(z.string()),
     })),
   }),
   
@@ -55,8 +67,15 @@ export const leadScoringTool = createTool({
       
       // Calculate basic metrics
       const jobCount = company.jobPostings.length;
+      const newsCount = company.newsArticles?.length || 0;
+      const linkedInCount = company.linkedInPosts?.length || 0;
+      
       const jobTitles = company.jobPostings.map(j => j.title);
       const jobDescriptions = company.jobPostings.map(j => j.description || '').join(' ');
+      const newsText = company.newsArticles?.map(n => n.title + ' ' + (n.summary || '')).join(' ') || '';
+      const linkedInText = company.linkedInPosts?.map(p => p.text).join(' ') || '';
+      
+      const allText = `${jobDescriptions} ${newsText} ${linkedInText}`.toLowerCase();
       
       // Identify role types
       const roleTypes = new Set<string>();
@@ -75,21 +94,38 @@ export const leadScoringTool = createTool({
       
       // Extract technologies mentioned
       const techKeywords = ['python', 'sql', 'spark', 'kafka', 'airflow', 'tensorflow', 'pytorch', 'aws', 'gcp', 'azure'];
-      const technologies = techKeywords.filter(tech => 
-        jobDescriptions.toLowerCase().includes(tech)
-      );
+      const technologies = techKeywords.filter(tech => allText.includes(tech));
+      
+      // Extract potential contact information from job postings
+      let contactRole = 'Hiring Manager';
+      const contactKeywords = {
+        'CTO': ['cto', 'chief technology', 'chief technical'],
+        'Head of Data': ['head of data', 'data director', 'vp data'],
+        'Head of AI': ['head of ai', 'ai director', 'vp ai'],
+        'Engineering Manager': ['engineering manager', 'team lead', 'tech lead'],
+      };
+      
+      for (const [role, kws] of Object.entries(contactKeywords)) {
+        if (kws.some(kw => allText.includes(kw))) {
+          contactRole = role;
+          break;
+        }
+      }
       
       // Calculate score (0-100)
       let score = 0;
       
       // Multiple job postings indicate growth/investment
-      score += Math.min(jobCount * 15, 40); // Up to 40 points for job volume
+      score += Math.min(jobCount * 15, 35); // Up to 35 points for job volume
       
       // Diverse role types indicate serious data/AI investment
       score += roleTypes.size * 10; // Up to 40 points for role diversity
       
       // Technology stack indicates maturity
-      score += Math.min(technologies.length * 2, 20); // Up to 20 points for tech stack
+      score += Math.min(technologies.length * 2, 15); // Up to 15 points for tech stack
+      
+      // News coverage indicates active investment/growth
+      score += Math.min(newsCount * 5, 10); // Up to 10 points for news coverage
       
       // Cap at 100
       score = Math.min(score, 100);
@@ -97,47 +133,71 @@ export const leadScoringTool = createTool({
       // Generate justifications
       const justifications = [];
       
+      // Job posting signals
       if (jobCount > 2) {
         justifications.push(`🚀 High hiring volume: ${jobCount} data/AI roles open`);
       } else if (jobCount > 1) {
         justifications.push(`📈 Growing team: ${jobCount} data/AI positions`);
-      } else {
+      } else if (jobCount > 0) {
         justifications.push(`💼 New data/AI hire needed`);
       }
       
+      // Role diversity signals
       if (roleTypes.size > 2) {
         justifications.push(`🎯 Diverse AI team: ${Array.from(roleTypes).join(', ')}`);
       } else if (roleTypes.size > 0) {
         justifications.push(`👥 Building ${Array.from(roleTypes).join(', ')} capability`);
       }
       
+      // Technology signals
       if (technologies.length > 3) {
         justifications.push(`⚙️ Advanced stack: ${technologies.slice(0, 4).join(', ')}`);
       } else if (technologies.length > 0) {
         justifications.push(`🔧 Tech: ${technologies.join(', ')}`);
-      } else {
-        justifications.push(`🎓 Opportunity to shape data/AI infrastructure`);
       }
       
-      // Ensure we always have exactly 3 justifications
-      while (justifications.length < 3) {
+      // News/PR signals (indicates active investment)
+      if (newsCount > 0) {
+        const newsTitle = company.newsArticles?.[0]?.title || '';
+        if (newsTitle.toLowerCase().includes('investment') || newsTitle.toLowerCase().includes('funding')) {
+          justifications.push(`💰 Recent investment/funding announcement`);
+        } else if (newsTitle.toLowerCase().includes('hire') || newsTitle.toLowerCase().includes('team')) {
+          justifications.push(`📰 Recent news about team growth`);
+        } else {
+          justifications.push(`📰 Active in data/AI space (${newsCount} recent ${newsCount === 1 ? 'article' : 'articles'})`);
+        }
+      }
+      
+      // LinkedIn signals
+      if (linkedInCount > 0) {
+        justifications.push(`💼 Active on LinkedIn: sharing data/AI content`);
+      }
+      
+      // Default/fallback justifications
+      if (justifications.length < 3) {
+        justifications.push(`🎓 Opportunity to shape data/AI infrastructure`);
+      }
+      if (justifications.length < 3) {
         justifications.push(`📊 Investing in data/AI capabilities`);
       }
       
-      // Determine likely contact role
-      const contactRole = roleTypes.size > 2 
-        ? 'Head of Data/AI or CTO' 
-        : roleTypes.has('Data Engineer') 
-        ? 'Data Engineering Manager'
-        : 'Hiring Manager';
+      // Take only the top 3 justifications
+      const topJustifications = justifications.slice(0, 3);
+      
+      // Collect all source links
+      const allSourceLinks = [
+        ...company.jobPostings.map(j => j.url),
+        ...(company.newsArticles?.map(n => n.url) || []),
+        ...(company.linkedInPosts?.map(p => p.url) || []),
+      ];
       
       scoredLeads.push({
         companyName: company.name,
         score: Math.round(score),
         rank: 0, // Will be set after sorting
-        justifications: justifications.slice(0, 3),
+        justifications: topJustifications,
         contactRole,
-        sourceLinks: company.jobPostings.map(j => j.url),
+        sourceLinks: allSourceLinks,
         signals: {
           hiringVolume: `${jobCount} ${jobCount === 1 ? 'role' : 'roles'}`,
           roleTypes: Array.from(roleTypes),

@@ -5,6 +5,7 @@ import { webScraperTool } from "../tools/webScraperTool";
 import { leadScoringTool } from "../tools/leadScoringTool";
 import { deduplicationTool } from "../tools/deduplicationTool";
 import { emailDeliveryTool } from "../tools/emailDeliveryTool";
+import { slackDeliveryTool } from "../tools/slackDeliveryTool";
 
 /**
  * Skillio Lead Discovery Workflow
@@ -36,31 +37,36 @@ const scrapeJobBoards = createStep({
         description: z.string().optional(),
         postedDate: z.string().optional(),
       })),
+      newsArticles: z.array(z.object({
+        title: z.string(),
+        url: z.string(),
+        summary: z.string().optional(),
+        publishedDate: z.string().optional(),
+      })).optional(),
       careerPageUrl: z.string().optional(),
-      sourceUrl: z.string(),
+      linkedInPosts: z.array(z.object({
+        text: z.string(),
+        url: z.string(),
+      })).optional(),
+      sourceUrls: z.array(z.string()),
     })),
     scrapedAt: z.string(),
     totalCompaniesFound: z.number(),
+    sourcesUsed: z.array(z.string()),
   }),
 
   execute: async ({ mastra }) => {
     const logger = mastra?.getLogger();
-    logger?.info('🚀 [Step 1] Starting job board scraping...');
+    logger?.info('🚀 [Step 1] Starting enhanced data collection...');
 
-    // Define the job board URLs to scrape
-    // In production, these would be actual Finnish job boards
-    const jobBoardUrls = [
-      'https://www.duunitori.fi/tyopaikat?haku=data%20engineer',
-      'https://www.duunitori.fi/tyopaikat?haku=machine%20learning',
-      'https://www.oikotie.fi/tyopaikat/haku?jq=AI%20specialist',
-    ];
+    // Use AI-powered search for better discovery
+    logger?.info('📝 [Step 1] Calling enhanced web scraper with AI search');
 
-    logger?.info('📝 [Step 1] Calling web scraper tool');
-
-    // Call the tool directly to get structured data
+    // Call the tool with AI search enabled
     const result = await webScraperTool.execute({
       context: {
-        sources: jobBoardUrls,
+        useAISearch: true, // Enable AI-powered search
+        searchQuery: `Finnish companies hiring data engineer, machine learning engineer, AI specialist, data scientist positions ${new Date().getFullYear()}`,
         keywords: [
           'data engineer', 'machine learning', 'AI', 'data scientist',
           'ML engineer', 'data platform', 'analytics engineer', 'MLOps'
@@ -70,8 +76,9 @@ const scrapeJobBoards = createStep({
       runtimeContext: {} as any,
     });
 
-    logger?.info('✅ [Step 1] Scraping complete', {
-      companiesFound: result.totalCompaniesFound
+    logger?.info('✅ [Step 1] Data collection complete', {
+      companiesFound: result.totalCompaniesFound,
+      sourcesUsed: result.sourcesUsed,
     });
 
     return result;
@@ -95,11 +102,22 @@ const scoreAndRankLeads = createStep({
         description: z.string().optional(),
         postedDate: z.string().optional(),
       })),
+      newsArticles: z.array(z.object({
+        title: z.string(),
+        url: z.string(),
+        summary: z.string().optional(),
+        publishedDate: z.string().optional(),
+      })).optional(),
       careerPageUrl: z.string().optional(),
-      sourceUrl: z.string(),
+      linkedInPosts: z.array(z.object({
+        text: z.string(),
+        url: z.string(),
+      })).optional(),
+      sourceUrls: z.array(z.string()),
     })),
     scrapedAt: z.string(),
     totalCompaniesFound: z.number(),
+    sourcesUsed: z.array(z.string()),
   }),
 
   outputSchema: z.object({
@@ -268,16 +286,46 @@ const deliverReport = createStep({
       runtimeContext: {} as any,
     });
 
-    logger?.info('✅ [Step 4] Report delivery complete', {
+    logger?.info('✅ [Step 4] Email delivery complete', {
       success: result.success,
       emailsSent: result.emailsSent,
     });
 
+    // Also send to Slack if configured
+    let slackSuccess = false;
+    if (process.env.SLACK_BOT_TOKEN && process.env.SLACK_CHANNEL) {
+      try {
+        logger?.info('📱 [Step 4] Sending to Slack...');
+        const slackResult = await slackDeliveryTool.execute({
+          context: {
+            leads: inputData.filteredLeads,
+            channel: process.env.SLACK_CHANNEL,
+          },
+          mastra,
+          runtimeContext: {} as any,
+        });
+        slackSuccess = slackResult.success;
+        logger?.info('✅ [Step 4] Slack delivery complete', { 
+          success: slackResult.success,
+          messagesSent: slackResult.messagesSent,
+        });
+      } catch (slackError) {
+        logger?.warn('⚠️ [Step 4] Slack delivery failed (non-fatal)', {
+          error: slackError instanceof Error ? slackError.message : String(slackError),
+        });
+      }
+    }
+
+    const deliveryMethods = [
+      result.success ? 'email' : null,
+      slackSuccess ? 'slack' : null,
+    ].filter(Boolean).join(', ') || 'none';
+
     return {
-      reportDelivered: result.success,
-      deliveryMethod: 'email',
+      reportDelivered: result.success || slackSuccess,
+      deliveryMethod: deliveryMethods,
       recipientCount: result.emailsSent,
-      success: result.success,
+      success: result.success || slackSuccess,
     };
   },
 });
