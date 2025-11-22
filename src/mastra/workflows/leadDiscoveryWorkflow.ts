@@ -59,28 +59,22 @@ const scrapeJobBoards = createStep({
     const logger = mastra?.getLogger();
     logger?.info('🚀 [Step 1] Starting enhanced data collection...');
 
-    // Use AI-powered search if available, otherwise fallback to direct scraping
+    // Use AI search (Exa) + known Finnish tech companies for comprehensive coverage
     const useAISearch = !!process.env.EXA_API_KEY;
-    const fallbackJobBoards = [
-      'https://www.duunitori.fi/tyopaikat?haku=data%20engineer',
-      'https://www.duunitori.fi/tyopaikat?haku=machine%20learning',
-      'https://www.oikotie.fi/tyopaikat/haku?jq=AI%20specialist',
-    ];
 
     logger?.info('📝 [Step 1] Calling web scraper tool', {
       useAISearch,
-      fallbackSources: useAISearch ? 0 : fallbackJobBoards.length,
     });
 
-    // Call the tool with AI search if available, otherwise use direct scraping
+    // Call the tool with AI search for maximum coverage
     const result = await webScraperTool.execute({
       context: {
         useAISearch,
-        searchQuery: useAISearch ? `Finnish companies hiring data engineer, machine learning engineer, AI specialist, data scientist positions ${new Date().getFullYear()}` : undefined,
-        sources: useAISearch ? undefined : fallbackJobBoards, // Use direct URLs when Exa unavailable
+        searchQuery: `Finnish companies hiring data engineer, machine learning engineer, AI specialist, data scientist positions ${new Date().getFullYear()}`,
         keywords: [
           'data engineer', 'machine learning', 'AI', 'data scientist',
-          'ML engineer', 'data platform', 'analytics engineer', 'MLOps'
+          'ML engineer', 'data platform', 'analytics engineer', 'MLOps',
+          'data-insinööri', 'koneoppiminen', 'tekoäly', 'data-asiantuntija'
         ],
       },
       mastra,
