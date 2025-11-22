@@ -16,7 +16,7 @@ import type { Context, Handler, MiddlewareHandler } from "hono";
 import { streamSSE } from "hono/streaming";
 import type { z } from "zod";
 
-import { registerApiRoute } from "../mastra/inngest";
+import { registerApiRoute } from "../../scripts/mastra/inngest";
 
 export type Methods = "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "ALL";
 

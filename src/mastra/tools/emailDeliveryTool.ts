@@ -1,6 +1,6 @@
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
-import { sendEmail, zSmtpMessage } from "../../utils/replitmail";
+import { sendEmail, zSmtpMessage } from "../../../src/utils/replitmail";
 
 /**
  * Email Delivery Tool

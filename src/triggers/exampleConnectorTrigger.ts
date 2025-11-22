@@ -13,7 +13,7 @@
  * See docs/triggers/README.md for complete guide.
  */
 
-import { registerApiRoute } from "../mastra/inngest";
+import { registerApiRoute } from "../../scripts/mastra/inngest";
 import type { Mastra } from "@mastra/core";
 
 /**
