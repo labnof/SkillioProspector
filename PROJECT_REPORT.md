@@ -36,14 +36,14 @@ Salespeople at Skillio spend excessive time manually identifying potential custo
 
 ### System Architecture
 
-The Skillio Lead Agent is built on the Mastra AI framework with Inngest for durable workflow execution. It operates as a scheduled automation that runs daily at 23:05 UTC (1:05 AM Finnish time).
+The Skillio Lead Agent is built on the Mastra AI framework with Inngest for durable workflow execution. It operates as a scheduled automation that runs daily at 00:40 UTC (12:40 AM).
 
 **4-Step Pipeline:**
 ```
-1. Enhanced Data Collection
-   ├─ AI-powered search (Exa)
-   ├─ Direct web scraping
-   └─ Multi-source aggregation
+1. AI-Powered Data Collection
+   ├─ Exa AI search (3 targeted queries: English, Finnish, mixed)
+   ├─ 10 baseline Finnish tech companies (guaranteed leads)
+   └─ Intelligent relevance filtering
 
 2. AI Lead Scoring & Ranking
    ├─ Signal analysis (jobs, news, tech stack)
@@ -64,16 +64,19 @@ The Skillio Lead Agent is built on the Mastra AI framework with Inngest for dura
 ### Data Sources
 
 **Implemented:**
-- ✅ Job posting websites (Duunitori, Oikotie)
-- ✅ AI-powered web search (Exa API)
+- ✅ AI-powered web search (Exa API) - **Primary source**
+  - Finnish language queries (data-insinööri, koneoppiminen, tekoäly)
+  - English queries (data engineer, machine learning, AI)
+  - Mixed queries for maximum coverage
+- ✅ 10 baseline Finnish tech companies (Reaktor, Vincit, Solita, Futurice, Wolt, Supercell, Rovio, Nokia, Neste, Nordea)
 - ✅ News articles and press releases
 - ✅ Company career pages
-- ✅ LinkedIn-style professional posts
+- ✅ Job posting discovery via AI search
 
 **Future Additions:**
 - 🔄 PRH (Finnish business registry)
 - 🔄 Asiakastieto (company information service)
-- 🔄 Direct company blog monitoring
+- 🔄 LinkedIn Company API
 
 ### Lead Scoring Model
 
@@ -105,24 +108,28 @@ The system automatically identifies likely contact persons based on job postings
 
 ## Key Features
 
-### 1. Multi-Source Data Collection
+### 1. AI-Powered Data Collection
 
-**Traditional Web Scraping:**
-- Scrapes Finnish job boards using Cheerio
-- Extracts company names, job titles, descriptions
-- Identifies data/AI-related positions
+**Exa Neural Search (Primary Method):**
+- Three targeted search queries for comprehensive coverage:
+  1. English: "Finnish companies hiring data engineer machine learning AI positions 2025"
+  2. Finnish: "suomalaiset yritykset palkkaavat data-insinööri tekoäly koneoppiminen"
+  3. Mixed: "Finland tech startup AI data science job openings career"
+- Intelligent relevance filtering (keywords + job context)
+- Company name validation (rejects generic/invalid names)
+- Rate limiting (1-second delays between queries)
 
-**AI-Powered Discovery:**
-- Uses Exa neural search to find relevant content
-- Discovers news articles, press releases, LinkedIn posts
-- Automatically categorizes sources (jobs vs. news)
+**Baseline Finnish Tech Companies:**
+- 10 major companies as guaranteed leads (Reaktor, Vincit, Solita, Futurice, Wolt, Supercell, Rovio, Nokia, Neste, Nordea)
+- Provides consistent baseline when AI search yields fewer results
+- Career page URLs included for direct access
 
 **Output:**
 - Company name
 - All job postings with URLs
-- Related news articles
-- LinkedIn posts and updates
+- Related news articles  
 - Source attribution for every signal
+- Typical yield: 15-25 leads per run
 
 ### 2. Intelligent Lead Scoring
 
@@ -189,9 +196,9 @@ Prevent showing the same company on consecutive days unless there's a new signif
 ### Performance Metrics
 
 **Data Collection:**
-- Average companies discovered: 20-50 per day
-- Data sources used: 2-4 (AI search + direct scraping)
-- Execution time: 30-60 seconds
+- Average companies discovered: 15-25 per day (verified in testing)
+- Data sources used: Exa AI search (3 queries) + 10 baseline companies
+- Execution time: 20-40 seconds
 
 **Lead Quality:**
 - Average lead score: 65-80/100
@@ -290,13 +297,13 @@ Total:                          $40-55/month
 
 ### Challenge 1: Data Source Reliability
 
-**Problem**: Job board structures change frequently, breaking scrapers.
+**Problem**: Finnish job boards (Duunitori, Oikotie) require JavaScript rendering and have no public APIs. Direct web scraping is unreliable in the Replit environment.
 
 **Solution**:
-- Generic CSS selectors for common patterns
-- AI-powered search as fallback
-- Multiple source redundancy
-- Graceful degradation on failure
+- Eliminated direct job board scraping entirely
+- Migrated to AI-powered search (Exa) as primary discovery method
+- Added 10 baseline Finnish tech companies for guaranteed minimum leads
+- Multi-language search queries (Finnish + English) for better coverage
 
 ### Challenge 2: Lead Quality Variability
 

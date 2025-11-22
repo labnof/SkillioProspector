@@ -8,7 +8,7 @@ The Skillio Lead Agent is a production-grade AI-powered lead generation system b
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        Cron Trigger (23:05 UTC)                 │
+│                        Cron Trigger (00:40 UTC)                 │
 └────────────────────────────┬────────────────────────────────────┘
                              │
 ┌────────────────────────────▼────────────────────────────────────┐
@@ -20,8 +20,9 @@ The Skillio Lead Agent is a production-grade AI-powered lead generation system b
         │                    │                    │
 ┌───────▼──────┐   ┌────────▼────────┐  ┌───────▼────────┐
 │ Step 1:      │   │ Step 2:         │  │ Step 3:        │
-│ Data         │──▶│ AI Scoring      │─▶│ Deduplication  │
-│ Collection   │   │ & Ranking       │  │ (PostgreSQL)   │
+│ AI-Powered   │──▶│ AI Scoring      │─▶│ Deduplication  │
+│ Discovery    │   │ & Ranking       │  │ (PostgreSQL)   │
+│ (Exa Search) │   │                 │  │                │
 └──────────────┘   └─────────────────┘  └───────┬────────┘
                                                  │
                           ┌──────────────────────┴──────────┐
@@ -77,31 +78,38 @@ The Skillio Lead Agent is a production-grade AI-powered lead generation system b
 
 **Input Sources:**
 ```
-Traditional Sources          AI-Powered Sources
-┌──────────────┐            ┌──────────────────┐
-│ Job Boards   │            │ Exa Neural       │
-│ - Duunitori  │            │ Search:          │
-│ - Oikotie    │            │ - News/PR        │
-│ - Direct URLs│            │ - LinkedIn Posts │
-└──────┬───────┘            │ - Career Pages   │
-       │                    │ - Company Blogs  │
-       └──────────┬─────────┴──────────────────┘
-                  │
-         ┌────────▼────────┐
-         │ Web Scraper     │
-         │ Tool            │
-         │ - Cheerio parse │
-         │ - Exa search    │
-         │ - URL extraction│
-         └────────┬────────┘
-                  │
-         ┌────────▼────────────────┐
-         │ Structured Company Data │
-         │ - Job postings          │
-         │ - News articles         │
-         │ - Source URLs           │
-         │ - LinkedIn posts        │
-         └─────────────────────────┘
+AI-Powered Discovery (Primary)      Baseline Companies
+┌──────────────────────┐            ┌──────────────────┐
+│ Exa Neural Search:   │            │ 10 Major Finnish │
+│ - 3 Queries:         │            │ Tech Companies:  │
+│   1. English         │            │ - Reaktor        │
+│   2. Finnish         │            │ - Vincit         │
+│   3. Mixed           │            │ - Solita         │
+│ - News/PR            │            │ - Futurice       │
+│ - Job Postings       │            │ - Wolt           │
+│ - Career Pages       │            │ - Supercell, etc.│
+└──────────┬───────────┘            └────────┬─────────┘
+           │                                 │
+           └──────────┬──────────────────────┘
+                      │
+             ┌────────▼────────┐
+             │ Web Scraper     │
+             │ Tool            │
+             │ - Exa API calls │
+             │ - Relevance     │
+             │   filtering     │
+             │ - Name          │
+             │   validation    │
+             └────────┬────────┘
+                      │
+             ┌────────▼────────────────┐
+             │ Structured Company Data │
+             │ - Job postings          │
+             │ - News articles         │
+             │ - Source URLs           │
+             │ - Career pages          │
+             │ - 15-25 leads typical   │
+             └─────────────────────────┘
 ```
 
 **Output Schema:**
@@ -268,13 +276,13 @@ score = min(
 
 ### Execution Time
 
-**Typical Daily Run (20-50 companies):**
+**Typical Daily Run (15-25 companies):**
 ```
-Step 1 (Data Collection):      30-60 seconds
-  ├─ AI Search (Exa):          15-30 seconds
-  └─ Direct Scraping:          15-30 seconds
+Step 1 (Data Collection):      20-40 seconds
+  ├─ Exa AI Search (3 queries): 15-30 seconds
+  └─ Baseline companies:        <1 second
 
-Step 2 (Lead Scoring):         5-10 seconds
+Step 2 (Lead Scoring):         3-8 seconds
   └─ Rule-based calculation:   Minimal overhead
 
 Step 3 (Deduplication):        1-2 seconds
@@ -285,7 +293,7 @@ Step 4 (Delivery):             5-15 seconds
   ├─ Slack (all messages):     3-10 seconds
   └─ Database insert:          <1 second
 
-Total: 40-90 seconds per daily run
+Total: 30-65 seconds per daily run
 ```
 
 ### Scalability
@@ -381,7 +389,7 @@ Total:        $35-45/month
 **Configuration**:
 ```yaml
 type: scheduled
-schedule: "5 23 * * *"  # 23:05 UTC daily
+schedule: "40 0 * * *"  # 00:40 UTC daily (12:40 AM)
 timeout: 11 hours
 resources:
   cpu: 1vCPU
