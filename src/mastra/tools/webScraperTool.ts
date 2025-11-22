@@ -197,7 +197,7 @@ export const webScraperTool = createTool({
             
             for (const result of results.results) {
               try {
-                if (!result.text || result.text.length < 100) {
+                if (!result.text || result.text.length < 50) {
                   continue; // Skip results with no meaningful content
                 }
                 
@@ -205,23 +205,40 @@ export const webScraperTool = createTool({
                 const companyName = extractCompanyName(result.title || '', result.url);
                 
                 if (!isValidCompanyName(companyName)) {
+                  logger?.debug(`[webScraperTool] Skipping invalid company name: ${companyName}`);
                   continue;
                 }
                 
-                // Check relevance - must match at least one keyword
+                // Relaxed relevance check - Exa already filtered for relevance
+                // Just verify it's related to hiring/jobs/AI/data in some way
                 const textLower = result.text.toLowerCase();
                 const titleLower = (result.title || '').toLowerCase();
-                const matchesKeywords = keywords.some(keyword => 
+                const urlLower = result.url.toLowerCase();
+                
+                // Very broad relevance check
+                const hasRelevantKeywords = keywords.some(keyword => 
                   textLower.includes(keyword.toLowerCase()) || 
                   titleLower.includes(keyword.toLowerCase())
                 );
                 
-                if (!matchesKeywords) {
-                  continue; // Skip irrelevant results
+                const hasJobContext = 
+                  textLower.includes('position') ||
+                  textLower.includes('hiring') ||
+                  textLower.includes('career') ||
+                  textLower.includes('job') ||
+                  textLower.includes('palkkaa') ||
+                  textLower.includes('rekry') ||
+                  textLower.includes('työ') ||
+                  urlLower.includes('career') ||
+                  urlLower.includes('jobs');
+                
+                // Accept if has keywords OR job context (Exa already pre-filtered)
+                if (!hasRelevantKeywords && !hasJobContext) {
+                  logger?.debug(`[webScraperTool] Skipping irrelevant result: ${result.title}`);
+                  continue;
                 }
                 
                 // Check if it's a job posting
-                const urlLower = result.url.toLowerCase();
                 const isJobPosting = 
                   urlLower.includes('/job') || 
                   urlLower.includes('/career') || 
